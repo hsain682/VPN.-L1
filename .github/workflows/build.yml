@@ -1,0 +1,75 @@
+name: Build HUSSEIN-VPN7
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Verify ZIP exists
+        run: |
+          if [ ! -f "HUSSEIN-VPN7-FIXED-V2.zip" ]; then
+            echo "::error::File HUSSEIN-VPN7-FIXED-V2.zip not found in repository root."
+            exit 1
+          fi
+
+      - name: Extract project ZIP
+        run: |
+          mkdir -p extracted
+          unzip -q "HUSSEIN-VPN7-FIXED-V2.zip" -d extracted || {
+            echo "::error::Failed to extract HUSSEIN-VPN7-FIXED-V2.zip"
+            exit 1
+          }
+
+      - name: Locate project root
+        id: locate
+        run: |
+          PROJECT_DIR=$(find extracted -type f -name "settings.gradle.kts" | head -n 1 | xargs -r dirname)
+          if [ -z "$PROJECT_DIR" ]; then
+            echo "::error::settings.gradle.kts not found inside extracted project."
+            exit 1
+          fi
+          echo "project_dir=$PROJECT_DIR" >> "$GITHUB_OUTPUT"
+          echo "Project root: $PROJECT_DIR"
+
+      - name: Build with Gradle
+        working-directory: ${{ steps.locate.outputs.project_dir }}
+        run: |
+          gradle assembleDebug --no-daemon --stacktrace || {
+            echo "::error::Gradle build failed."
+            exit 1
+          }
+
+      - name: Find APK
+        id: find_apk
+        working-directory: ${{ steps.locate.outputs.project_dir }}
+        run: |
+          APK_PATH=$(find . -type f -name "*.apk" | head -n 1)
+          if [ -z "$APK_PATH" ]; then
+            echo "::error::No APK file found after build."
+            exit 1
+          fi
+          APK_ABS=$(realpath "$APK_PATH")
+          echo "apk_path=$APK_ABS" >> "$GITHUB_OUTPUT"
+          echo "APK: $APK_ABS"
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: HUSSEIN-VPN7-APK
+          path: ${{ steps.find_apk.outputs.apk_path }}
+          if-no-files-found: error
