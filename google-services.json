@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "1053829279685",
+    "project_id": "hussein-vpn7",
+    "storage_bucket": "hussein-vpn7.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:1053829279685:android:2faec6a428b3e1e65565ac",
+        "android_client_info": {
+          "package_name": "com.hussein.vpn7"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyC1i7BPyaXjxYdONopgD1b8gZ_GggsoeH0"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
