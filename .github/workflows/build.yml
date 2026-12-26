@@ -1,0 +1,58 @@
+name: HUSSEIN-VPN7 Android Build
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Verify ZIP
+        run: |
+          if [ ! -f "HUSSEIN-VPN7-FIXED-V2.zip" ]; then
+            echo "ZIP file not found in repository root"
+            exit 1
+          fi
+          unzip -t "HUSSEIN-VPN7-FIXED-V2.zip"
+
+      - name: Extract project
+        run: |
+          mkdir extracted
+          unzip -q "HUSSEIN-VPN7-FIXED-V2.zip" -d extracted
+
+      - name: Locate project
+        run: |
+          PROJECT_DIR=$(find extracted -type f -name "settings.gradle.kts" -print -quit | xargs dirname)
+          if [ -z "$PROJECT_DIR" ]; then
+            echo "Project not found"
+            exit 1
+          fi
+          echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
+
+      - name: Build APK
+        run: |
+          cd "$PROJECT_DIR"
+          gradle assembleDebug --no-daemon
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: HUSSEIN-VPN7-APK
+          path: extracted/**/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
